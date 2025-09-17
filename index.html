@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Birthday</title>
+ 
+  <style>
+    :root{
+      --bg:#FFF9F2;
+      --card:#ffffff;
+      --accent:#2b6cb0;
+      --muted:#6b7280;
+    }
+    *{box-sizing:border-box}
+    body{font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial;margin:0;background:linear-gradient(180deg,var(--bg),#fff);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px}
+    .stage{position:relative;width:100%;max-width:900px}
+    .card{background:var(--card);border-radius:20px;padding:48px;box-shadow:0 8px 30px rgba(20,20,30,0.08);position:relative;overflow:hidden}
+    header{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+    .badge{background:linear-gradient(90deg,#ffb86b,#ff7b7b);color:#fff;padding:10px 14px;border-radius:999px;font-weight:700}
+    h1{margin:0;font-size:28px}
+    p.lead{color:var(--muted);margin-top:8px}
+
+    .content{display:flex;gap:36px;align-items:flex-start;margin-top:22px}
+    .left{flex:1}
+    .right{width:280px}
+    .message{white-space:pre-wrap;line-height:1.5;font-size:16px;color:#111}
+
+    footer{margin-top:26px;display:flex;justify-content:space-between;align-items:center}
+    .from{font-weight:600}
+    .actions{display:flex;gap:8px}
+    .btn{background:var(--accent);color:white;padding:10px 14px;border-radius:10px;border:0;cursor:pointer;font-weight:600}
+    .btn.ghost{background:transparent;color:var(--accent);border:2px solid rgba(43,108,176,0.12)}
+
+    /* confetti canvas sits on top */
+    canvas#confetti{position:absolute;inset:0;pointer-events:none}
+
+    @media (max-width:720px){
+      .content{flex-direction:column}
+      .right{width:100%}
+      .card{padding:28px}
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <canvas id="confetti"></canvas>
+
+    <main class="card" role="main">
+      <header>
+        
+        <h1>HAPPY BIRTHDAY HONEY</h1>
+      <section class="content">
+        <div class="left">
+          <div class="message" id="message">
+My love,
+
+Happy birthday to one of the most amazing people I know. Damn you’re old — 20 is CRAZYYYY anywayyy. On this special day I just want to remind you how much you mean to me. You’re not only my boyfriend, but also my best friend, my biggest supporter, and the person who makes my world brighter just by being in it.
+
+Every moment when we’re together feels like an adventure, whether we’re laughing until we can't breathe, facetiming late at night, or just enjoying silence together. You make the little things feel amazing, and I feel so lucky to be sharing life with you.
+
+I hope this year brings you as much joy, love, and happiness as you’ve brought into my life. You deserve nothing less than the world — heck the universe — and I’ll always be here cheering you on, holding your hand, and loving you with everything I have.
+
+Today is the day we celebrate YOU, your kindness, your strength, your smile, and everything that makes you so special. I can't wait for all the memories we make in the future. ♥
+
+- Esme
+          </div>
+        </div>
+
+    
+  
+
+  <script>
+    // Simple canvas confetti implementation (no external libs)
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width = window.innerWidth;
+    let H = canvas.height = window.innerHeight;
+    const pieces = [];
+    const PI = Math.PI;
+
+    function rand(min, max){return Math.random()*(max-min)+min}
+
+    function createPiece(){
+      return {
+        x: rand(0, W),
+        y: rand(-H, 0),
+        w: rand(6,14),
+        h: rand(8,18),
+        color: `hsl(${Math.floor(rand(0, 360))}deg ${Math.floor(rand(65,95))}% ${Math.floor(rand(45,65))}%)`,
+        rotation: rand(0, 2*PI),
+        rotSpeed: rand(-0.1, 0.1),
+        vx: rand(-0.8, 0.8),
+        vy: rand(1, 3)
+      }
+    }
+
+    for(let i=0;i<120;i++) pieces.push(createPiece());
+
+    let running = true;
+    function update(){
+      ctx.clearRect(0,0,W,H);
+      for(let p of pieces){
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rotation += p.rotSpeed;
+        // wind & gravity
+        p.vx *= 0.995;
+        p.vy += 0.02;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+        ctx.restore();
+        if(p.y > H + 50){
+          Object.assign(p, createPiece(), {y: rand(-50, -10)});
+        }
+      }
+      if(running) requestAnimationFrame(update);
+    }
+    update();
+
+    window.addEventListener('resize', ()=>{W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight});
+
+    document.getElementById('toggleConfetti').addEventListener('click', ()=>{running = !running; if(running) update(); this.textContent = running? 'Pause Confetti':'Play Confetti'})
+
+    // Print button
+    document.getElementById('printBtn').addEventListener('click', ()=>{
+      // Hide confetti for clean print
+      canvas.style.display = 'none';
+      window.print();
+      canvas.style.display = '';
+    });
+
+    // Accessible: focus on card for keyboard users
+    document.querySelector('.card').setAttribute('tabindex','0');
+  </script>
+</body>
+</html>
